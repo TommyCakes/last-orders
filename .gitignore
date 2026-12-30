@@ -1,0 +1,17 @@
+dist/
+shots/
+node_modules/
+__pycache__/
+*.json.tmp
+/tools/*.json
+# signing keys and store secrets never go in here
+*.jks
+*.keystore
+keystore.properties
+*.p12
+.env*
+# the original art packs stay out: their licences do not allow sharing them
+packs/
+art/
+# bot results
+/*.json

@@ -1,0 +1,37 @@
+# Last Orders
+
+A phone-first seating puzzle roguelite. Heroes and monsters drink in the same cursed tavern: seat them so their tips combine, bet on the feuds, and hit the target by midnight.
+
+It is one HTML page with the music beside it. No framework, no bundler.
+
+**Play it:** https://tommycakes.github.io/last-orders/
+
+## Run it
+
+```
+python3 tools/build.py
+node tools/serve.js
+```
+
+Then open http://localhost:8124/index.html. Commit `docs/` after a build, because that is the version people play.
+
+## Where things are
+
+| Path | What it is |
+| --- | --- |
+| `src/engine.js` | The rules: guests, feuds, relics, recipes, pints, curses, rooms and targets. No drawing, so the bots use it too |
+| `src/ui.js` | Screens, dragging, the payout sequence, music, saves and developer tools |
+| `src/art.js` | Drawing: the room, the back bar, guests and icons |
+| `src/page.html` | Markup and styles. The scripts, fonts and art are slotted in by the build |
+| `docs/` | The built game and its audio, served by GitHub Pages |
+| `tools/build.py` | Builds `docs/index.html`, and a test copy in `dist/` |
+| `tools/atlas.py` | Makes the sprite sheets from the original packs, which are not in this repo |
+| `tools/bots.js` | Plays thousands of runs to check balance, such as `node tools/bots.js vet 200` |
+| `tests/run.sh` | Plays the game in a headless browser |
+
+## Worth knowing
+
+- Changing guests, relics or rules changes the daily run for everyone. Bump the `v3|` seed prefix in `src/engine.js` when you do.
+- Some internal names are older than the theme: `local` is the Adventurer, `cat` the Goblin, `gossip` the Giant, `pirate` the Minotaur, `bounc` the Orc, `strange` the Rogue and `priest` the Cleric. Saves use them, so don't rename them.
+- Developer tools are under Saves on the title screen.
+- **Don't commit `art/` or the original packs.** The artist lets us ship the sprites inside the game, but not share them on their own. The build puts `art/` back from `docs/index.html` when it is missing. See `CREDITS.md`.
