@@ -49,9 +49,9 @@ function track(k){if(!ac)return null;return tracks[k]??=(()=>{const a=new Audio(
 // t: how quickly it moves, in seconds
 function level(k,v,t=.6){const x=track(k);if(!x)return;x.v=v;x.g.gain.setTargetAtTime(v,ac.currentTime,t);if(v>0&&x.a.paused&&!document.hidden)x.a.play().catch(()=>{})}
 const crowd=(v,t)=>level('tavern',quiet?0:v,t);
-// ---- music: one tune for the menus and three for the tavern, each blending into the next. Two decks take turns ----
+// ---- music: one tune for the menus and two for the tavern, each blending into the next. Two decks take turns ----
 // (phones only let an audio element play once a tap has started it, so the same two are unlocked once and reused)
-const MENU='rafters',GAME=['embers','jolly','pure'].sort(()=>Math.random()-.5),HUSH='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+const MENU='rafters',GAME=['embers','pure'].sort(()=>Math.random()-.5),HUSH='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 let decks=null,deck=0,bus=null,fading=false,gi=0;const spot={};
 function setDecks(){if(decks||!ac)return;bus=ac.createGain();bus.gain.value=0;bus.connect(ac.destination);decks=[0,1].map(()=>{const a=new Audio(HUSH),g=ac.createGain();a.preload='auto';g.gain.value=0;ac.createMediaElementSource(a).connect(g).connect(bus);const d={a,g,k:''};
  const next=()=>{if(decks[deck]!==d||fading||!d.k)return;spot[d.k]=0;d.over=1;if(d.k!==MENU)gi=(gi+1)%GAME.length;blend(wanted(),5)};a.addEventListener('timeupdate',()=>{if(a.duration>20&&a.duration-a.currentTime<5.5)next()});a.addEventListener('ended',next);a.play().catch(()=>{});return d})}
