@@ -84,4 +84,6 @@ function heap(cv,s){const cx=cv.getContext('2d'),R=(c,x,y,w,h)=>{cx.fillStyle=c;
 Object.assign(ICON,{'sign': 'u13e9 d14e1 w3543 w8534 w4932 y4511 r9511 k4631 k9621 k9721 u3c23 ubc23', 'shaker': 'c6225 u6141 c5762 G4883 G3aa4 l5921 l8b21 c4811', 'wheels': 'r4485 r5361 P5441 E4891 cd211 c2611 ce811 c3b21 c7c21 cbb21 c5e61'});
 
 Object.assign(ICON,{star:'y7123 y14e2 y36a2 y4882 y3a42 y9a42 w7421'});
+const SPEAKER='w2634 w5516 w6418 w731a ';
+Object.assign(ICON,{loud:SPEAKER+'w9614 wb418',hush:SPEAKER+'r9511 ra611 rb711 rc811 rd911 rd511 rc611 ra811 r9911',next:'w232a w4428 w6526 w8624 wb32a'});
 for(const k in SRC.i)if(ICON[k]&&!k.startsWith('@'))delete ICON[k];

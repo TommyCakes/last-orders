@@ -62,6 +62,13 @@ function blend(k,secs){const o=decks[deck],n=decks[1-deck];fading=true;const at=
  n.a.play().then(()=>{const t=ac.currentTime+.02;deck=1-deck;for(const [d,up] of[[n,1],[o,0]]){d.g.gain.cancelScheduledValues(0);if(up||o.k)d.g.gain.setValueCurveAtTime(curve(up),t,o.k?secs:1.2)}
   setTimeout(()=>{if(o.k&&!o.over)spot[o.k]=o.a.currentTime;o.a.pause();o.k='';o.g.gain.cancelScheduledValues(0);o.g.gain.value=0;fading=false;mix()},(o.k?secs:1.2)*1000+120)},()=>{n.k='';fading=false})}
 function tune(v,t=.6){setDecks();if(!decks)return;bus.gain.setTargetAtTime(mute?0:v,ac.currentTime,t);if(fading)return;const d=decks[deck];if(mute){if(!d.a.paused)d.a.pause();return}if(document.hidden)return;if(d.k!==wanted())blend(wanted(),2.6);else if(d.a.paused)d.a.play().catch(()=>{})}
+const TUNES={embers:'Embers on the Flagstone',pure:'Pure Tavern',rafters:'By the Rafters Glow'};
+// a skip during a blend is picked up by tune() as soon as that blend ends
+function skipTune(secs=1.2){if(!decks||mute)return;if(inRun())gi=(gi+1)%GAME.length;if(!fading){const d=decks[deck];spot[d.k]=0;d.over=1;blend(wanted(),secs)}return TUNES[wanted()]}
+// one button silences everything, or brings it all back. The separate switches are on the title screen and in How to play
+function soundButtons(){const off=mute&&quiet;$('mute').innerHTML=icon(off?'hush':'loud');$('mute').setAttribute('aria-label',off?'Turn sound on':'Mute');$('skip').innerHTML=icon('next');$('skip').disabled=mute}
+function muteAll(){const off=!(mute&&quiet);mute=quiet=off;store('pubmute',off?1:null);store('pubquiet',off?1:null);mix();soundButtons();if(!off)snd(660,.12)}
+$('mute').onclick=()=>{muteAll();if(phase==='seat')say(mute?'Sound is off.':'Sound is on.')};$('skip').onclick=()=>{const t=skipTune();if(t&&phase==='seat')say(`<span>Now playing <b>${t}</b>.</span>`)};
 // the tune leads on the menus, sits back while you think, and ducks out of the way of the coins
 const mix=()=>{const up=$('sheet').classList.contains('on');crowd(!inRun()?.07:up?.12:babble());tune(phase==='bell'?.16:up?.5:.32,phase==='bell'?.15:.6)};
 document.addEventListener('visibilitychange',()=>{for(const k in tracks){const x=tracks[k];if(document.hidden)x.a.pause();else if(x.v>0)x.a.play().catch(()=>{})}for(const d of decks||[])if(d.k&&(document.hidden||mute))d.a.pause();else if(d.k)d.a.play().catch(()=>{})});
@@ -109,7 +116,7 @@ let lastOut={},cell=54,painted=null;
 function fit(){const h=$('hall'),d=devicePixelRatio||1,b=Math.min(h.clientWidth-16,h.clientHeight-14)/7;cell=Math.max(1,Math.floor(b*d/16))*16/d;$('room').style.setProperty('--c',cell+'px');crowdRoom=Math.floor((h.clientHeight-8-cell*7)*16/cell);$('room').style.setProperty('--ps',Math.max(1,Math.round(cell*d/32))*32/d+'px');$('room').style.width=$('room').style.height=cell*7+'px'}
 const box=(x,y,w=1,h=1)=>`left:${x*cell}px;top:${y*cell}px;width:${w*cell}px;height:${h*cell}px`;
 function view(){
- if(!S)return;mix();const t=T(),rs=S.room.seats,r=score(S,{known:meta.known}),made=phase==='seat'?combos(S):[];
+ if(!S)return;mix();soundButtons();const t=T(),rs=S.room.seats,r=score(S,{known:meta.known}),made=phase==='seat'?combos(S):[];
  $('night').innerHTML=`Night ${S.endless?S.night:leg(S)}${S.endless?`<small>${S.daily?'Daily':'Endless'}</small>`:ante(S)>1?`<small>Ante ${ante(S)}</small>`:''}`;$('tab').innerHTML=`${S.tab} <small>of ${t}</small>`;$('fill').style.width=Math.min(100,100*S.tab/t)+'%';
  $('hours').innerHTML=HRS.map((h,i)=>`<i class="${i===S.hour?'on':i<S.hour?'off':''}">${h}</i>`).join('');
  hush();$('hall').className=S.pub;$('mugs').innerHTML=S.pints.map(k=>`<button class="pint ${S.used.includes(k)||cursed(S,'dry')&&S.used.length?'used':''} ${S.fx[k]?'on':''}" data-pint="${k}" aria-label="${PINTS[k].n}">${icon(k)}</button>`).join('');$('kit').innerHTML=S.relics.map(k=>`<button data-relic="${k}" aria-label="${RELICS[k].n}">${icon(k)}</button>`).join('');
@@ -291,7 +298,7 @@ function shop(){const sec=(t,o,pic)=>`<h2 class="sub">${t}</h2>`+Object.keys(o).
  document.querySelectorAll('[data-pub]').forEach(c=>{const f={pub:c.dataset.pub,night:1,relics:[],curses:[]};paint(c,{...f,room:makeRoom(f)})})}
 const fresh=(c,day)=>{run++;S=newRun(c,day);offer=null;if(c)return begin();dice(S,'pints');const k=shuf(pintPool()).slice(0,3);phase='draft';offer={start:1,fresh:[],pint:k};draft()};
 const DEV_ACTS={};// filled in by the developer tools below
-$('sheet').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;if(a==='sound'){quiet=!quiet;store('pubquiet',quiet?1:null);b.textContent=quiet?'Sounds are off':'Sounds are on';mix();return snd(660,.12)}if(a==='music'){mute=!mute;store('pubmute',mute?1:null);b.textContent=mute?'Music is off':'Music is on';mix();return}snd(420,.07,'square',.04,600);
+$('sheet').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;if(a==='sound'){quiet=!quiet;store('pubquiet',quiet?1:null);b.textContent=quiet?'Sounds are off':'Sounds are on';mix();soundButtons();return snd(660,.12)}if(a==='music'){mute=!mute;store('pubmute',mute?1:null);b.textContent=mute?'Music is off':'Music is on';mix();soundButtons();return}snd(420,.07,'square',.04,600);
  if(a==='new')fresh(!meta.seen);if(a==='coach')fresh(1);if(a==='how')how();if(a==='book')book();if(a==='open')begin();if(a==='home'||a==='quit')home();if(a==='shop')shop();
  if(a==='back'){if(S&&phase==='seat')$('sheet').className='';else home()}if(a==='resume')boot(saved);
  if(a==='setup')setup();if(a==='mode'){const y=$('sheet').scrollTop;meta.mode=v;save();setup();$('sheet').scrollTop=y}if(a==='scores'||a==='board'){board=v||(S?.daily?'daily':S?.endless?'endless':a==='board'?'run':board);scoreSheet()}
@@ -349,7 +356,7 @@ function autoSeat(){for(let g=0;g<8&&S.q.length;g++){const q=S.q[0];let b=null;S
 const D=(k,f,stay=1)=>DEV_ACTS['d_'+k]=v=>{meta.dev=1;if(S?.daily)S.cheat=1;f(v);save();if(stay)devSheet()},shut=()=>{$('sheet').className='';view();info(S.q[0])};
 DEV_ACTS.dev=devSheet;
 D('brass',()=>meta.brass+=500);D('open',()=>{for(const k in P)if(P[k].u)bump(P[k].u[1],P[k].u[2],1);meta.owned=[...Object.keys(PUBS),...Object.keys(PINTS),...Object.keys(RELICS)].filter(k=>(PUBS[k]||PINTS[k]||RELICS[k]).c);if(S&&!S.daily)S.pool=pool()});
-D('track',()=>{if(decks&&!fading&&!mute){const d=decks[deck];spot[d.k]=0;d.over=1;if(inRun())gi=(gi+1)%GAME.length;blend(wanted(),5)}});D('mode',()=>meta.mode=meta.mode==='endless'?'run':'endless');D('know',()=>meta.known=Object.keys(RECIPES));D('forget',()=>meta.known=[]);D('wins',()=>meta.wins++);D('easy',()=>{tweak.easy=!tweak.easy;if(S&&phase==='seat')view()});D('speed',v=>tweak.speed=+v);D('odds',v=>tweak.odds=v===''?null:+v);
+D('track',()=>skipTune(5));D('mode',()=>meta.mode=meta.mode==='endless'?'run':'endless');D('know',()=>meta.known=Object.keys(RECIPES));D('forget',()=>meta.known=[]);D('wins',()=>meta.wins++);D('easy',()=>{tweak.easy=!tweak.easy;if(S&&phase==='seat')view()});D('speed',v=>tweak.speed=+v);D('odds',v=>tweak.odds=v===''?null:+v);
 D('night',v=>devNight=Math.max(1,Math.min(35,devNight+ +v)));D('go',v=>{const keepC=S?.curses||[],keepR=S?.relics||[],keepP=S?.pints||[],keepD=S?.deck;run++;S=newRun(0);S.pub=v;S.night=devNight;S.relics=keepR;S.pints=keepP;if(keepD)S.deck=keepD;S.curses=keepC;S.cleared=S.paid=S.endless?0:ante(S)-1;offer=null;openNight(S);painted=null;begin()},0);
 D('tips',()=>{S.tab+=100;S.pile[0]+=100;view()});D('auto',()=>{shut();autoSeat()},0);D('last',()=>{while(S.hour<4)nextHour(S);S.log.bells=[0,0,0,0];undo=[];shut()},0);
 D('win',()=>{S.tab=Math.max(S.tab,T());S.log.bells.push(S.tab);run++;close()},0);D('lose',()=>{S.tab=0;tweak.easy=false;S.log.bells.push(0);run++;close()},0);
