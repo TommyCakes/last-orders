@@ -28,6 +28,7 @@ Then open http://localhost:8124/index.html. Commit `index.html` after a build, b
 | `tools/build.py` | Builds `index.html`, and a test copy in `dist/` |
 | `tools/atlas.py` | Makes the sprite sheets from the original packs, which are not in this repo |
 | `tools/bots.js` | Plays thousands of runs to check balance, such as `node tools/bots.js vet 200` |
+| `tools/itch.sh` | Zips the game for itch.io. Bump `VERSION` in `src/ui.js` with each upload |
 | `tests/run.sh` | Plays the game in a headless browser |
 
 ## Worth knowing
@@ -36,3 +37,4 @@ Then open http://localhost:8124/index.html. Commit `index.html` after a build, b
 - Some internal names are older than the theme: `local` is the Adventurer, `cat` the Goblin, `gossip` the Giant, `pirate` the Minotaur, `bounc` the Orc, `strange` the Rogue and `priest` the Cleric. Saves use them, so don't rename them.
 - Developer tools are under Saves on the title screen.
 - **Don't commit `art/` or the original packs.** The artist lets us ship the sprites inside the game, but not share them on their own. The build puts `art/` back from `index.html` when it is missing. See `CREDITS.md`.
+- On itch.io the developer tools are hidden from players. Everywhere else they stay under Saves.

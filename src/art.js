@@ -38,7 +38,8 @@ const floorTile=(pub,dark)=>cache['floor'+pub+dark]??=(()=>{const c=document.cre
  {for(let j=0;j<2;j++)for(let i=0;i<2;i++)x.drawImage(ATL.i,...AT[pub==='crypt'?'cobble':'plank'],i*16,j*16,16,16);x.globalCompositeOperation='multiply';x.fillStyle=TILES[pub]||TILES.arms;x.fillRect(0,0,32,32)}
  if(dark){x.globalCompositeOperation='source-over';x.fillStyle='rgba(20,10,24,.62)';x.fillRect(0,0,32,32)}return c})();
 const facing=(s,q)=>{const W=(x,y)=>s.room.wood.some(w=>w.x===q.x+x&&w.y===q.y+y);return W(1,0)?'cl':W(-1,0)?'cr':W(0,1)?'cf':W(0,-1)?'cb':W(1,1)||W(1,-1)?'cl':'cr'};
-function paint(cv,s){const cx=cv.getContext('2d'),R=(c,x,y,w,h)=>{cx.fillStyle=c;cx.fillRect(x,y,w,h)};cv.width=cv.height=7*Z;cx.imageSmoothingEnabled=false;
+// up: how many chairs have gone up on the tables at closing time
+function paint(cv,s,up=0){const cx=cv.getContext('2d'),R=(c,x,y,w,h)=>{cx.fillStyle=c;cx.fillRect(x,y,w,h)};cv.width=cv.height=7*Z;cx.imageSmoothingEnabled=false;
  const D=(k,x,y)=>cx.drawImage(ATL.i,...AT[k],x,y,AT[k][2],AT[k][3]),f=floorTile(s.pub||'arms');for(let y=0;y<4;y++)for(let x=0;x<4;x++)cx.drawImage(f,x*32,y*32);
  // light pools in the middle of the room
  const g=cx.createRadialGradient(56,56,20,56,56,84);g.addColorStop(0,'rgba(255,210,130,.10)');g.addColorStop(1,'rgba(20,8,24,.38)');cx.fillStyle=g;cx.fillRect(0,0,112,112);
@@ -51,7 +52,7 @@ function paint(cv,s){const cx=cv.getContext('2d'),R=(c,x,y,w,h)=>{cx.fillStyle=c
   R('#060608',x,y,16,16);const X=x+(l?0:1),Y=y+(u?0:1),X2=x+(r?16:15),top=d?16:11;R('#bb7547',X,Y,X2-X,y+top-Y);
   for(let k=(u?1:4);k<top;k+=5)R('#a8653c',X,y+k,X2-X,1);R('#a8653c',x+(w.x*5+w.y*3)%11+3,y+(u?2:5),1,4);if(!u)R('#dba463',X,Y,X2-X,1);if(!l)R('#dba463',X,Y,1,y+top-Y);if(!r)R('#8f5536',X2-1,Y,1,y+top-Y);
   if(!d){R('#71413b',X,y+11,X2-X,4);R('#060608',X+(l?0:2),y+13,X2-X-(l?0:2)-(r?0:2),3);R('rgba(20,8,20,.45)',x,y+16,16,2)}}
- for(const q of s.room.seats){const x=q.x*Z,y=q.y*Z;if(q.wet){R('#1c5f8f',x+1,y+10,14,5);R('#285cc4',x+2,y+9,12,6);R('#249fde',x+3,y+10,5,1);R('#a6fcdb',x+9,y+13,4,1)}D(facing(s,q),x,y)}
+ s.room.seats.forEach((q,n)=>{const x=q.x*Z,y=q.y*Z;if(n<up){const w=s.room.wood.find(w=>Math.abs(w.x-q.x)+Math.abs(w.y-q.y)===1);if(w){const a=AT[facing(s,q)];cx.save();cx.translate(x+(w.x-q.x)*11,y+(w.y-q.y)*11-4+16);cx.scale(1,-1);cx.drawImage(ATL.i,...a,0,0,a[2],a[3]);cx.restore();return}}if(q.wet){R('#1c5f8f',x+1,y+10,14,5);R('#285cc4',x+2,y+9,12,6);R('#249fde',x+3,y+10,5,1);R('#a6fcdb',x+9,y+13,4,1)}D(facing(s,q),x,y)});
  for(const o of s.room.obs){const x=o.x*Z,y=o.y*Z;if(o.k==='pillar'){if(s.pub!=='arms'&&s.pub){D(s.pub==='crypt'?'grave':(o.x+o.y)%2?'barrel':'barrel2',x,y);continue}
    R('rgba(20,8,20,.45)',x+1,y+13,15,3);R('#060608',x+1,y,14,15);R('#8b93af',x+2,y+1,12,13);R('#b3b9d1',x+4,y+1,7,13);R('#dae0ea',x+4,y+1,2,13);R('#6d758d',x+12,y+3,2,9);R('#dae0ea',x+2,y+1,12,2);R('#6d758d',x+2,y+3,12,1);R('#b3b9d1',x+2,y+11,12,1);R('#6d758d',x+2,y+12,12,2)}
   else D('busted',x,y)}
